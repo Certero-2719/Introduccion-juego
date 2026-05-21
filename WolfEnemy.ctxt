@@ -1,0 +1,16 @@
+#BlueJ class context
+comment0.target=WolfEnemy
+comment0.text=\r\n\ Write\ a\ description\ of\ class\ WolfEnemy\ here.\r\n\ \r\n\ @author\ (your\ name)\ \r\n\ @version\ (a\ version\ number\ or\ a\ date)\r\n
+comment1.params=
+comment1.target=void\ act()
+comment2.params=
+comment2.target=Player\ findNearestPlayer()
+comment3.params=player
+comment3.target=void\ chasePlayer(Player)
+comment4.params=
+comment4.target=void\ randomMovement()
+comment5.params=actor
+comment5.target=double\ distanceTo(greenfoot.Actor)
+comment6.params=
+comment6.target=void\ checkEdges()
+numComments=7
