@@ -1,0 +1,9 @@
+#BlueJ class context
+comment0.target=EndScreen
+comment1.params=winner
+comment1.target=EndScreen(java.lang.String)
+comment2.params=winner
+comment2.target=void\ prepare(java.lang.String)
+comment3.params=
+comment3.target=void\ act()
+numComments=4

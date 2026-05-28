@@ -16,4 +16,13 @@ public class Worm extends Actor
     {
         // Add your action code here.
     }
+    
+    public Worm()
+    {
+        GreenfootImage image = new GreenfootImage("carrot.png");
+
+        image.scale(28,28);
+
+        setImage(image);
+    }
 }

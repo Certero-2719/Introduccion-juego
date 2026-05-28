@@ -16,4 +16,13 @@ public class Mouse extends Actor
     {
         // Add your action code here.
     }
+    
+    public Mouse()
+    {
+        GreenfootImage image = new GreenfootImage("acorn.png");
+
+        image.scale(24,24);
+
+        setImage(image);
+    }
 }

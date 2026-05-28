@@ -1,12 +1,13 @@
 #BlueJ class context
 comment0.target=Player
-comment0.text=\r\n\ Write\ a\ description\ of\ class\ Player\ here.\r\n\ \r\n\ @author\ (your\ name)\ \r\n\ @version\ (a\ version\ number\ or\ a\ date)\r\n
-comment1.params=dx\ dy
-comment1.target=void\ movePlayer(int,\ int)
+comment1.params=
+comment1.target=boolean\ isAlive()
 comment2.params=
-comment2.target=boolean\ isAlive()
-comment3.params=
-comment3.target=void\ die()
+comment2.target=void\ die()
+comment3.params=sprinting
+comment3.target=void\ updateStamina(boolean)
 comment4.params=
-comment4.target=void\ act()
-numComments=5
+comment4.target=int\ getStamina()
+comment5.params=
+comment5.target=int\ getMaxStamina()
+numComments=6

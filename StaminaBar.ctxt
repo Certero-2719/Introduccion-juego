@@ -1,0 +1,10 @@
+#BlueJ class context
+comment0.target=StaminaBar
+comment0.text=\r\n\ Write\ a\ description\ of\ class\ StaminaBar\ here.\r\n\ \r\n\ @author\ (your\ name)\ \r\n\ @version\ (a\ version\ number\ or\ a\ date)\r\n
+comment1.params=target\ color
+comment1.target=StaminaBar(Player,\ greenfoot.Color)
+comment2.params=
+comment2.target=void\ act()
+comment3.params=
+comment3.target=void\ updateBar()
+numComments=4

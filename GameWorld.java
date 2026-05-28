@@ -1,53 +1,81 @@
-import greenfoot.*;  // (World, Actor, GreenfootImage, Greenfoot and MouseInfo)
+import greenfoot.*;
+import java.util.ArrayList;
 
-/**
- * Write a description of class GameWorld here.
- * 
- * @author (your name) 
- * @version (a version number or a date)
- */
 public class GameWorld extends World
 {
+    private CrabPlayer rabbit;
+    private CatPlayer hare;
+    private WolfEnemy wolf;
 
-    /**
-     * Constructor for objects of class GameWorld.
-     * 
-     */
+    private Counter rabbitCounter;
+    private Counter hareCounter;
+    private Timer timer;
+    private boolean gameEnded = false;
+    private GreenfootSound music;
+    private ArrayList<int[]> usedPositions;
+    private StaminaBar rabbitBar;
+    private StaminaBar hareBar;
     
-    private CrabPlayer crab;
-    private CatPlayer cat;
-
     public GameWorld()
     {
         super(1000, 700, 1);
 
+        setBackground("background.png");
+
+        usedPositions = new ArrayList<int[]>();
+
         prepare();
+
+        music = new GreenfootSound("music.wav");
+
+        music.playLoop();
     }
 
-    public void prepare()
+    private void prepare()
     {
-        crab = new CrabPlayer();
-        cat = new CatPlayer();
-
-        addObject(crab, 150, 300);
-        addObject(cat, 850, 300);
-
-        WolfEnemy wolf = new WolfEnemy();
-        addObject(wolf, 500, 350);
-
+        spawnPlayers();
+        reservePlayerZones();
+        spawnWolf();
+        spawnRocks();
+        spawnBushes();
         spawnWorms();
         spawnMice();
+        createHUD();
     }
+
+        private void reservePlayerZones()
+    {
+        usedPositions.add(new int[]{150,150});
     
+        usedPositions.add(new int[]{850,550});
+    
+        usedPositions.add(new int[]{500,350});
+    }
+    private void spawnPlayers()
+    {
+        rabbit = new CrabPlayer();
+
+        addObject(rabbit, 150, 150);
+
+        hare = new CatPlayer();
+
+        addObject(hare, 850, 550);
+    }
+
+    private void spawnWolf()
+    {
+        wolf = new WolfEnemy();
+
+        addObject(wolf, 500, 350);
+    }
+
     private void spawnWorms()
     {
         for(int i = 0; i < 5; i++)
         {
-            addObject(
-                new Worm(),
-                Greenfoot.getRandomNumber(900) + 50,
-                Greenfoot.getRandomNumber(600) + 50
-            );
+            int[] pos = getValidPosition();
+
+            addObject(new Worm(), pos[0], pos[1]);
         }
     }
 
@@ -55,56 +83,168 @@ public class GameWorld extends World
     {
         for(int i = 0; i < 5; i++)
         {
-            addObject(
-                new Mouse(),
-                Greenfoot.getRandomNumber(900) + 50,
-                Greenfoot.getRandomNumber(600) + 50
-            );
+            int[] pos = getValidPosition();
+
+            addObject(new Mouse(), pos[0], pos[1]);
         }
     }
+
+    private void spawnRocks()
+    {
+        for(int i = 0; i < 4; i++)
+        {
+            int[] pos = getValidPosition();
+
+            addObject(new Rock(), pos[0], pos[1]);
+        }
+    }
+
+    private void spawnBushes()
+    {
+        for(int i = 0; i < 5; i++)
+        {
+            int[] pos = getValidPosition();
+
+            addObject(new Bush(), pos[0], pos[1]);
+        }
+    }
+
+    private void createHUD()
+    {
+        rabbitCounter = new Counter("CONEJO: ", Color.GREEN);
+
+        addObject(rabbitCounter, 120, 30);
+
+        hareCounter = new Counter("LIEBRE: ", Color.CYAN);
+
+        addObject(hareCounter, 850, 30);
+        rabbitBar = new StaminaBar(rabbit, Color.GREEN);
+        addObject(rabbitBar, 120, 80);
+        
+        hareBar =
+        new StaminaBar(hare, Color.CYAN);
+        
+        addObject(hareBar, 850, 80);
+        timer = new Timer();
+
+        addObject(timer, 500, 30);
+    }
     
+
     public void act()
     {
-        checkWinner();
+        if(gameEnded) return;
+
+        updateHUD();
+
+        checkWinCondition();
     }
-    
-    private boolean gameEnded = false;
 
-private void checkWinner()
-{
-    if(gameEnded) return;
-
-    // VICTORIA POR RECOLECCIÓN
-
-    if(crab != null && crab.isAlive() && crab.getScore() >= 5)
+    private void updateHUD()
     {
-        endGame("GANA JUGADOR 1");
+        rabbitCounter.setValue(rabbit.getWormsCollected());
+
+        hareCounter.setValue(hare.getMiceCollected());
     }
 
-    if(cat != null && cat.isAlive() && cat.getScore() >= 5)
+    private void checkWinCondition()
     {
-        endGame("GANA JUGADOR 2");
-    }
+        if(!rabbit.isAlive())
+        {
+            endGame("GANA LA LIEBRE");
+        }
 
-    // VICTORIA POR SUPERVIVENCIA
+        else if(!hare.isAlive())
+        {
+            endGame("GANA EL CONEJO");
+        }
 
-    if(crab != null && !crab.isAlive())
-    {
-        endGame("GANA JUGADOR 2");
-    }
+        else if(rabbit.getWormsCollected() >= 5)
+        {
+            endGame("GANA EL CONEJO");
+        }
 
-    if(cat != null && !cat.isAlive())
-    {
-        endGame("GANA JUGADOR 1");
+        else if(hare.getMiceCollected() >= 5)
+        {
+            endGame("GANA LA LIEBRE");
+        }
+
+        else if(timer.getTimeLeft() <= 0)
+        {
+            if(rabbit.getWormsCollected() >
+            hare.getMiceCollected())
+            {
+                endGame("GANA EL CONEJO");
+            }
+            else if(hare.getMiceCollected() >
+            rabbit.getWormsCollected())
+            {
+                endGame("GANA LA LIEBRE");
+            }
+            else
+            {
+                endGame("EMPATE");
+            }
+        }
     }
-}
 
     private void endGame(String message)
+    {
+        gameEnded = true;
+
+        music.stop();
+
+        Greenfoot.setWorld(new EndScreen(message));
+    }
+
+    public Timer getTimer()
 {
-    gameEnded = true;
+    return timer;
+}
+    
+    private int[] getValidPosition()
+{
+    int attempts = 0;
 
-    showText(message, 500, 350);
+    while(attempts < 200)
+    {
+        int x =
+        Greenfoot.getRandomNumber(800) + 100;
 
-    Greenfoot.stop();
+        int y =
+        Greenfoot.getRandomNumber(500) + 100;
+
+        boolean valid = true;
+
+        for(int[] pos : usedPositions)
+        {
+            int dx = x - pos[0];
+            int dy = y - pos[1];
+
+            double distance =
+            Math.sqrt(dx * dx + dy * dy);
+
+            if(distance < 90)
+            {
+                valid = false;
+
+                break;
+            }
+        }
+
+        if(valid)
+        {
+            usedPositions.add(new int[]{x,y});
+
+            return new int[]{x,y};
+        }
+
+        attempts++;
+    }
+
+    
+    return new int[]{500,350};
+    
+    
 }
 }

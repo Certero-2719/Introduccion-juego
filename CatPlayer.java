@@ -1,60 +1,124 @@
-import greenfoot.*;  // (World, Actor, GreenfootImage, Greenfoot and MouseInfo)
+import greenfoot.*;
 
-/**
- * Write a description of class CatPlayer here.
- * 
- * @author (your name) 
- * @version (a version number or a date)
- */
 public class CatPlayer extends Player
 {
-    /**
-     * Act - do whatever the CatPlayer wants to do. This method is called whenever
-     * the 'Act' or 'Run' button gets pressed in the environment.
-     */
-    
-    private int miceCollected = 0;
+    private GreenfootImage up;
+    private GreenfootImage down;
+    private GreenfootImage left;
+    private GreenfootImage right;
+
+    public CatPlayer()
+    {
+        up = new GreenfootImage("hare_up.png");
+        down = new GreenfootImage("hare_down.png");
+        left = new GreenfootImage("hare_left.png");
+        right = new GreenfootImage("hare_right.png");
+
+        scaleImages();
+
+        setImage(down);
+    }
+
+    private void scaleImages()
+    {
+        up.scale(72,72);
+        down.scale(72,72);
+        left.scale(72,72);
+        right.scale(72,72);
+    }
 
     public void act()
     {
+        if(!alive)
+        {
+            return;
+        }
+
         movement();
+
         collectMouse();
+
         checkWolfCollision();
     }
 
     private void movement()
     {
-        int dx = 0;
-        int dy = 0;
+        boolean sprinting =
+        Greenfoot.isKeyDown("enter");
 
-        if(Greenfoot.isKeyDown("up")) dy -= speed;
-        if(Greenfoot.isKeyDown("down")) dy += speed;
-        if(Greenfoot.isKeyDown("left")) dx -= speed;
-        if(Greenfoot.isKeyDown("right")) dx += speed;
+        updateStamina(sprinting);
 
-        movePlayer(dx, dy);
+        if(Greenfoot.isKeyDown("up"))
+        {
+            movePlayer(0,-currentSpeed);
+
+            setImage(up);
+        }
+
+        if(Greenfoot.isKeyDown("down"))
+        {
+            movePlayer(0,currentSpeed);
+
+            setImage(down);
+        }
+
+        if(Greenfoot.isKeyDown("left"))
+        {
+            movePlayer(-currentSpeed,0);
+
+            setImage(left);
+        }
+
+        if(Greenfoot.isKeyDown("right"))
+        {
+            movePlayer(currentSpeed,0);
+
+            setImage(right);
+        }
     }
+    
+            protected void movePlayer(int dx, int dy)
+    {
+        int oldX = getX();
+        int oldY = getY();
+    
+        setLocation(oldX + dx, oldY + dy);
+    
+        if(isTouching(Rock.class) ||
+        isTouching(Bush.class))
+        {
+            setLocation(oldX, oldY);
+        }
+    }
+
 
     private void collectMouse()
     {
-        Mouse mouse = (Mouse)getOneIntersectingObject(Mouse.class);
+        Mouse mouse =
+        (Mouse)getOneIntersectingObject(Mouse.class);
 
         if(mouse != null)
         {
-            removeTouching(Mouse.class);
+            getWorld().removeObject(mouse);
+
             miceCollected++;
+
+            // Greenfoot.playSound("collect.wav");
         }
     }
 
     private void checkWolfCollision()
     {
-        if(isTouching(WolfEnemy.class))
+        WolfEnemy wolf =
+        (WolfEnemy)getOneIntersectingObject(WolfEnemy.class);
+
+        if(wolf != null)
         {
             die();
         }
     }
 
-    public int getScore()
+    public int getMiceCollected()
     {
         return miceCollected;
     }

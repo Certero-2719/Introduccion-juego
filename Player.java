@@ -1,24 +1,21 @@
-import greenfoot.*;  // (World, Actor, GreenfootImage, Greenfoot and MouseInfo)
+import greenfoot.*;
 
-/**
- * Write a description of class Player here.
- * 
- * @author (your name) 
- * @version (a version number or a date)
- */
 public class Player extends Actor
 {
-    /**
-     * Act - do whatever the Player wants to do. This method is called whenever
-     * the 'Act' or 'Run' button gets pressed in the environment.
-     */
-    protected int speed = 4;
+    protected int wormsCollected = 0;
+    protected int miceCollected = 0;
+
     protected boolean alive = true;
 
-    public void movePlayer(int dx, int dy)
-    {
-        setLocation(getX() + dx, getY() + dy);
-    }
+    protected int stamina = 100;
+
+    protected int maxStamina = 100;
+
+    protected int normalSpeed = 4;
+
+    protected int sprintSpeed = 7;
+
+    protected int currentSpeed = 4;
 
     public boolean isAlive()
     {
@@ -29,16 +26,48 @@ public class Player extends Actor
     {
         alive = false;
 
-    World world = getWorld();
+        World world = getWorld();
 
-    if(world != null)
-    {
-        world.removeObject(this);
+        if(world != null)
+        {
+            world.addObject(
+            new Explosion(),
+            getX(),
+            getY()
+            );
+
+            world.removeObject(this);
+        }
     }
+
+    protected void updateStamina(boolean sprinting)
+    {
+        if(sprinting && stamina > 0)
+        {
+            currentSpeed = sprintSpeed;
+
+            stamina--;
+        }
+        else
+        {
+            currentSpeed = normalSpeed;
+
+            if(stamina < maxStamina)
+            {
+                stamina++;
+            }
+        }
+    }
+
+    public int getStamina()
+    {
+        return stamina;
+    }
+
+    public int getMaxStamina()
+    {
+        return maxStamina;
     }
     
-    public void act()
-    {
-        // Add your action code here.
-    }
+    
 }
